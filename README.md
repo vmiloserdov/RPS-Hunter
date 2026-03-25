@@ -4,10 +4,10 @@ A simple Rock-Paper-Scissors web game where the AI actually learns how you play 
 
 ### How it works
 
-- **Rounds 1-10 (Learning Phase)**: The AI plays completely randomly so it can quietly collect data on your habits.
-- **Round 11+ (Hunting Phase)**: The AI switches to prediction mode. It blends your overall move frequencies with transition patterns (what you usually play after Rock, after Paper, etc.) and always counters what it thinks you're most likely to throw.
+- **Learning Phase (Rounds 1–10):** The AI plays randomly to gather data on your moves.  
+- **Hunting Phase (Round 11+):** The AI predicts your next move using a simple Markov model—tracking what you tend to play after each previous move—and counters it.  
 
-The longer you play, the better it gets at reading you.
+The longer you play, the more it adapts to your patterns.
 
 ### Features
 - Single-page web interface
