@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPS</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: #f4f1eb;
+  color: #1a1a1a;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* Header */
+header {
+  margin-bottom: 32px;
+}
+
+.title {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Phase tag */
+.phase-tag {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.phase-tag.hunting {
+  background: #1a1a1a;
+  color: #f4f1eb;
+}
+
+/* Score row */
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1.5px solid #1a1a1a;
+  margin-bottom: 24px;
+}
+
+.score-cell {
+  padding: 14px 10px;
+  text-align: center;
+  border-right: 1.5px solid #1a1a1a;
+}
+
+.score-cell:last-child { border-right: none; }
+
+.score-num {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.score-num.g { color: #2d7a4f; }
+.score-num.r { color: #c0392b; }
+.score-num.y { color: #b8860b; }
+
+.score-lbl {
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #888;
+}
+
+/* Arena */
+.arena {
+  border: 1.5px solid #1a1a1a;
+  padding: 24px;
+  margin-bottom: 24px;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.side { text-align: center; flex: 1; }
+
+.side-lbl {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+.side-emoji {
+  font-size: 2.6rem;
+  line-height: 1;
+  min-height: 2.6rem;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.side-emoji.pop {
+  animation: pop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes pop {
+  0%   { transform: scale(0.5); }
+  100% { transform: scale(1); }
+}
+
+.divider {
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+.vs {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: #bbb;
+  font-weight: 700;
+}
+
+.result-line {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 6px;
+  min-height: 1rem;
+}
+
+.result-line.W { color: #2d7a4f; }
+.result-line.L { color: #c0392b; }
+.result-line.D { color: #b8860b; }
+
+/* Buttons */
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.rps-btn {
+  background: #fff;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 2px;
+  padding: 16px 8px;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.12s, transform 0.1s;
+}
+
+.rps-btn .e { font-size: 1.6rem; }
+
+.rps-btn:hover:not(:disabled) {
+  background: #1a1a1a;
+  color: #f4f1eb;
+}
+
+.rps-btn:active:not(:disabled) { transform: scale(0.97); }
+
+.rps-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Log */
+.log {
+  border: 1.5px solid #ddd;
+}
+
+.log-head {
+  padding: 8px 14px;
+  border-bottom: 1.5px solid #ddd;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #888;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.log-body {
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 1fr 48px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid #eee;
+  font-size: 0.62rem;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.log-row:last-child { border-bottom: none; }
+.log-rnd { color: #aaa; }
+.log-res { font-weight: 700; }
+.log-res.W { color: #2d7a4f; }
+.log-res.L { color: #c0392b; }
+.log-res.D { color: #b8860b; }
+.log-note { color: #aaa; font-size: 0.52rem; text-align: right; }
+
+/* Reset */
+.footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reset-btn {
+  background: none;
+  border: 1.5px solid #ccc;
+  border-radius: 2px;
+  padding: 6px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #888;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.reset-btn:hover { border-color: #1a1a1a; color: #1a1a1a; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <p class="title">Round-by-round</p>
+      <h1>Rock Paper<br>Scissors</h1>
+      <span class="phase-tag" id="phase-tag">Learning · Round <span id="rnd">1</span>/10</span>
+    </header>
+
+    <!-- Scores -->
+    <div class="scores">
+      <div class="score-cell">
+        <div class="score-num g" id="sc-w">0</div>
+        <div class="score-lbl">You win</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-num y" id="sc-d">0</div>
+        <div class="score-lbl">Draw</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-num r" id="sc-l">0</div>
+        <div class="score-lbl">AI wins</div>
+      </div>
+    </div>
+
+    <!-- Arena -->
+    <div class="arena">
+      <div class="side">
+        <div class="side-lbl">You</div>
+        <span class="side-emoji" id="p-emoji">·</span>
+      </div>
+      <div class="divider">
+        <div class="vs">vs</div>
+        <div class="result-line" id="result"></div>
+      </div>
+      <div class="side">
+        <div class="side-lbl">AI</div>
+        <span class="side-emoji" id="ai-emoji">·</span>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <button class="rps-btn" id="btn-R" onclick="play('R')"><span class="e">🪨</span>Rock</button>
+      <button class="rps-btn" id="btn-P" onclick="play('P')"><span class="e">📄</span>Paper</button>
+      <button class="rps-btn" id="btn-S" onclick="play('S')"><span class="e">✂️</span>Scissors</button>
+    </div>
+
+    <!-- Log -->
+    <div class="log">
+      <div class="log-head">
+        <span>Match log</span>
+        <span id="log-count" style="color:#bbb">—</span>
+      </div>
+      <div class="log-body" id="log-body"></div>
+    </div>
+
+    <div class="footer">
+      <button class="reset-btn" onclick="resetGame()">↺ New game</button>
+    </div>
+
+  </div>
+
+  <script>
+    const E = { R: '🪨', P: '📄', S: '✂️' };
+    const RESULT_LABEL = { W: 'You win', L: 'AI wins', D: 'Draw' };
+    let locked = false;   // block clicks during the brief post-round animation delay
+    let phase  = 'learning';
+    let roundNum = 1;
+
+    // Send the player's move to Flask, receive the round result, update the UI
+    async function play(move) {
+      if (locked) return;
+      locked = true;
+      setButtons(false);
+
+      const res  = await fetch('/api/play', {
+                                method:  'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body:    JSON.stringify({ move })
+                              });
+
+      const data = await res.json();
+
+      renderArena(move, data.ai, data.result);
+      renderScores(data.wins, data.draws, data.losses);
+      addLogRow(roundNum, move, data.ai, data.result, data.phase);
+
+      roundNum = data.round;
+      phase    = data.phase;
+      updatePhaseTag();
+
+      // Brief pause so the emoji animation is visible before re-enabling buttons
+      setTimeout(() => { locked = false; setButtons(true); }, 500);
+    }
+
+    // Swap emojis, trigger pop animation, set result text + colour
+    function renderArena(human, ai, result) {
+      const pe = document.getElementById('p-emoji');
+      const ae = document.getElementById('ai-emoji');
+
+      pe.textContent = E[human];
+      ae.textContent = E[ai];
+
+      [pe, ae].forEach(el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); });
+
+      const rl = document.getElementById('result');
+      rl.textContent = RESULT_LABEL[result];
+      rl.className   = 'result-line ' + result;
+    }
+
+    function renderScores(w, d, l) {
+      document.getElementById('sc-w').textContent = w;
+      document.getElementById('sc-d').textContent = d;
+      document.getElementById('sc-l').textContent = l;
+    }
+
+    // Updates the header tag when the AI switches from learning to hunting
+    function updatePhaseTag() {
+      const tag = document.getElementById('phase-tag');
+      if (phase === 'hunting') {
+        tag.textContent = '⚠ Hunting mode';
+        tag.classList.add('hunting');
+      } else {
+        tag.innerHTML = `Learning · Round <span id="rnd">${roundNum}</span>/10`;
+      }
+    }
+
+    // Prepends a new row to the match log with round, moves, result, and mode note
+    function addLogRow(rnd, human, ai, result, ph) {
+      const body = document.getElementById('log-body');
+      const row  = document.createElement('div');
+      row.className = 'log-row';
+      row.innerHTML = `
+        <span class="log-rnd">Rnd ${rnd}</span>
+        <span>${E[human]} You</span>
+        <span>${E[ai]} AI</span>
+        <span class="log-res ${result}">${result}</span>
+        <span class="log-note">${ph === 'hunting' ? 'predicted' : 'random'}</span>`;
+      body.prepend(row);
+      document.getElementById('log-count').textContent = `${rnd} played`;
+    }
+
+    function setButtons(enabled) {
+      ['R','P','S'].forEach(m => document.getElementById('btn-'+m).disabled = !enabled);
+    }
+
+    // Call the backend reset endpoint, then clear all UI back to defaults
+    async function resetGame() {
+      await fetch('/api/reset', { method: 'POST' });
+      roundNum = 1; phase = 'learning'; locked = false;
+
+      document.getElementById('p-emoji').textContent  = '·';
+      document.getElementById('ai-emoji').textContent = '·';
+      document.getElementById('result').textContent   = '';
+      document.getElementById('result').className     = 'result-line';
+      document.getElementById('log-body').innerHTML   = '';
+      document.getElementById('log-count').textContent = '—';
+      renderScores(0, 0, 0);
+      setButtons(true);
+      updatePhaseTag();
+    }
+
+    updatePhaseTag();
+  </script>
+</body>
+</html>
